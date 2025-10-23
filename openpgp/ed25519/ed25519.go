@@ -3,6 +3,7 @@
 package ed25519
 
 import (
+	"crypto/ed25519"
 	"crypto/subtle"
 	"io"
 
@@ -37,11 +38,21 @@ func NewPublicKey() *PublicKey {
 	return &PublicKey{}
 }
 
+// NewPublicKeyFromStd converts a public key from golang.org/crypto/ed25519.
+func NewPublicKeyFromStd(key ed25519.PublicKey) *PublicKey {
+	return &PublicKey{Point: key}
+}
+
 // NewPrivateKey creates a new empty private key referencing the public key.
 func NewPrivateKey(key PublicKey) *PrivateKey {
 	return &PrivateKey{
 		PublicKey: key,
 	}
+}
+
+// NewPrivateKeyFromStd converts a private key from golang.org/crypto/ed25519.
+func NewPrivateKeyFromStd(key ed25519.PrivateKey) *PrivateKey {
+	return &PrivateKey{PublicKey: PublicKey{Point: key.Public().([]byte)}, Key: key}
 }
 
 // Seed returns the ed25519 private key secret seed.

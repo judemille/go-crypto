@@ -130,6 +130,18 @@ func FindECDSAByGenName(curveGenName string) ECDSACurve {
 	return nil
 }
 
+func FindECDSAByName(curveName string) ECDSACurve {
+	for _, curveInfo := range Curves {
+		if curveInfo.Curve.GetCurveName() == curveName {
+			curve, ok := curveInfo.Curve.(ECDSACurve)
+			if ok {
+				return curve
+			}
+		}
+	}
+	return nil
+}
+
 func FindECDHByGenName(curveGenName string) ECDHCurve {
 	for _, curveInfo := range Curves {
 		if curveInfo.GenName == curveGenName {

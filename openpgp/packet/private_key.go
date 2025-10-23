@@ -9,6 +9,8 @@ import (
 	"crypto"
 	"crypto/cipher"
 	"crypto/dsa"
+	stdEcdsa "crypto/ecdsa"
+	stdEd25519 "crypto/ed25519"
 	"crypto/rsa"
 	"crypto/sha1"
 	"crypto/sha256"
@@ -154,6 +156,14 @@ func NewSignerPrivateKey(creationTime time.Time, signer interface{}) *PrivateKey
 		pk.PublicKey = *NewECDSAPublicKey(creationTime, &pubkey.PublicKey)
 	case ecdsa.PrivateKey:
 		pk.PublicKey = *NewECDSAPublicKey(creationTime, &pubkey.PublicKey)
+	case stdEcdsa.PrivateKey:
+		key := ecdsa.NewPrivateKeyFromStd(pubkey)
+		signer = key
+		pk.PublicKey = *NewECDSAPublicKey(creationTime, &key.PublicKey)
+	case *stdEcdsa.PrivateKey:
+		key := ecdsa.NewPrivateKeyFromStd(*pubkey)
+		signer = key
+		pk.PublicKey = *NewECDSAPublicKey(creationTime, &key.PublicKey)
 	case *eddsa.PrivateKey:
 		pk.PublicKey = *NewEdDSAPublicKey(creationTime, &pubkey.PublicKey)
 	case eddsa.PrivateKey:
@@ -162,6 +172,14 @@ func NewSignerPrivateKey(creationTime time.Time, signer interface{}) *PrivateKey
 		pk.PublicKey = *NewEd25519PublicKey(creationTime, &pubkey.PublicKey)
 	case ed25519.PrivateKey:
 		pk.PublicKey = *NewEd25519PublicKey(creationTime, &pubkey.PublicKey)
+	case stdEd25519.PrivateKey:
+		key := ed25519.NewPrivateKeyFromStd(pubkey)
+		signer = key
+		pk.PublicKey = *NewEd25519PublicKey(creationTime, &key.PublicKey)
+	case *stdEd25519.PrivateKey:
+		key := ed25519.NewPrivateKeyFromStd(*pubkey)
+		signer = key
+		pk.PublicKey = *NewEd25519PublicKey(creationTime, &key.PublicKey)
 	case *ed448.PrivateKey:
 		pk.PublicKey = *NewEd448PublicKey(creationTime, &pubkey.PublicKey)
 	case ed448.PrivateKey:

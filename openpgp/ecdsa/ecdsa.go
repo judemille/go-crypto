@@ -3,6 +3,7 @@
 package ecdsa
 
 import (
+	"crypto/ecdsa"
 	"errors"
 	"github.com/ProtonMail/go-crypto/openpgp/internal/ecc"
 	"io"
@@ -25,9 +26,24 @@ func NewPublicKey(curve ecc.ECDSACurve) *PublicKey {
 	}
 }
 
+func NewPublicKeyFromStd(key ecdsa.PublicKey) *PublicKey {
+	return &PublicKey{
+		curve: ecc.FindECDSAByName(key.Params().Name),
+		X:     key.X,
+		Y:     key.Y,
+	}
+}
+
 func NewPrivateKey(key PublicKey) *PrivateKey {
 	return &PrivateKey{
 		PublicKey: key,
+	}
+}
+
+func NewPrivateKeyFromStd(key ecdsa.PrivateKey) *PrivateKey {
+	return &PrivateKey{
+		PublicKey: *NewPublicKeyFromStd(key.PublicKey),
+		D:         key.D,
 	}
 }
 
